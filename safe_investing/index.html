@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Safer investing planner</title>
+<meta name="claude:search" content="An investing calculator for beginners. Enter savings, debts, timeline and the biggest drop you could live with; it splits money between an emergency fund, debt and investments, suggests a stock, bond and cash mix, and replays it through US market history since 1926. Includes a fee comparison and an investment scam checklist. White page with a large blue range chart and red worst case.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#eceef2);--soft:light-dark(#555b66,#a9b0bd);--line:light-dark(#d9dce2,#2d333e);--blue:light-dark(#0b4f8a,#5a9fdc);--band:light-dark(#cfe0ef,#1c3a57);--red:light-dark(#c1121f,#ff6b6b);--field:light-dark(#0b4f8a,#0c2b48);--mid:light-dark(#7fa9cd,#2f6ea6);--pale:light-dark(#dfe3e8,#3a414d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+section{padding:clamp(28px,4vw,56px) max(5vw,16px)}section>*{max-width:1240px;margin-inline:auto}
+h1,h2,h3{font-weight:600;line-height:1.1;margin:0 0 12px;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,48px)}h2{font-size:clamp(26px,3vw,36px)}h3{font-size:19px;line-height:1.3;margin-bottom:4px}
+p{margin:0 0 12px;max-width:68ch}small,.note{font-size:14px;color:var(--soft)}a{color:var(--blue)}
+.tool{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:24px}
+form{display:grid;gap:14px;align-content:start}
+label,legend{display:block;font-size:15px;padding:0}
+input[type=number],select{width:100%;height:44px;margin-top:4px;padding:0 12px;font:16px Literata,Georgia,serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:4px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--blue);display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+fieldset{border:0;margin:0;padding:0}.seg{display:grid;grid-template-columns:repeat(4,1fr);margin-top:4px;border:1px solid var(--soft);border-radius:4px;overflow:hidden}
+.seg label{display:grid;place-items:center;height:44px;cursor:pointer;position:relative}.seg label+label{border-left:1px solid var(--soft)}
+.seg input{position:absolute;opacity:0}.seg label:has(:checked){background:var(--field);color:#fff}
+.seg label:has(:focus-visible),:focus-visible{outline:3px solid var(--red);outline-offset:2px}.seg label:has(:focus-visible){outline-offset:-4px}
+.tick{display:flex;gap:12px;align-items:flex-start;padding:10px 0;min-height:44px;cursor:pointer}.tick input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--blue)}
+button{min-height:44px;padding:0 16px;font:16px Literata,Georgia,serif;color:var(--ink);background:none;border:1px solid var(--soft);border-radius:4px;cursor:pointer}
+#say{font-size:clamp(20px,2.2vw,25px);line-height:1.35;max-width:44ch}
+.wrap{position:relative}#fan{display:block;width:100%;height:clamp(300px,42vw,430px);touch-action:pan-y}
+#tip{position:absolute;top:0;pointer-events:none;background:var(--bg);border:1px solid var(--soft);border-radius:4px;padding:8px 10px;font-size:13px;line-height:1.5;white-space:nowrap}
+text{font:13px Literata,Georgia,serif;fill:var(--soft)}text.k{fill:var(--ink)}
+.bar{display:flex;gap:2px;height:56px;margin:16px 0}.bar i{display:block;border-radius:2px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:24px 40px}
+.key::before{content:"";display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:8px;background:var(--c)}
+.big{display:block;font-size:clamp(28px,3.4vw,40px);font-weight:600;line-height:1.15}
+.blue{background:var(--field);color:#fff}.blue p,.blue small,.blue a{color:#fff}
+.fees{display:grid;gap:10px;margin:16px 0}.fees div{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:12px;align-items:center}.fees i{display:block;height:28px;background:var(--mid);border-radius:0 4px 4px 0}.fees span{font-variant-numeric:tabular-nums}
+.chk{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+#verdict{border-top:3px solid var(--ink);padding-top:14px;align-self:start}#verdict.bad{border-color:var(--red)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);font-weight:400}
+summary{cursor:pointer;min-height:44px;padding:10px 0}ol{padding-left:22px;margin:0;max-width:75ch}li{margin-bottom:12px}.scroll{overflow-x:auto}
+@media(max-width:760px){.tool,.chk{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<section>
+<h1>Safer investing planner</h1>
+<p>No investment is free of risk. This shows how much risk your plan carries before you put real money in. It never connects to an account, and your numbers stay in this browser.</p>
+<div class="tool">
+<form id="f">
+<p class="note" style="margin:0">Starts with example numbers. Replace them with yours.</p>
+<div class="two"><label>Money you have to use, $<input type="number" id="lump" min="0" step="any" inputmode="decimal"></label>
+<label>Adding each month, $<input type="number" id="monthly" min="0" step="any" inputmode="decimal"></label></div>
+<div class="two"><label>Monthly essential costs, $<input type="number" id="spend" min="0" step="any" inputmode="decimal"></label>
+<label>Emergency savings already, $<input type="number" id="saved" min="0" step="any" inputmode="decimal"></label></div>
+<div class="two"><label>Debt above about 8% interest, $<input type="number" id="debt" min="0" step="any" inputmode="decimal"></label>
+<label>Emergency fund to aim for<select id="cover"><option value="3">3 months</option><option value="6">6 months</option></select></label></div>
+<label>You'll need this money in <b id="yrs"></b><input type="range" id="years" min="1" max="40"></label>
+<fieldset><legend>Biggest drop you could watch without selling</legend><div class="seg">
+<label><input type="radio" name="tol" id="t10" value="10">10%</label><label><input type="radio" name="tol" id="t20" value="20">20%</label><label><input type="radio" name="tol" id="t35" value="35">35%</label><label><input type="radio" name="tol" id="t50" value="50">50%</label></div></fieldset>
+<label>Yearly fund fees, %<input type="number" id="fee" min="0" max="5" step="any" inputmode="decimal"></label>
+<label>Share in stocks: <b id="stk"></b><input type="range" id="own" min="0" max="100" step="10"></label>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="auto">Use suggested mix</button><button type="button" id="reset">Reset all</button></div>
+</form>
+<div>
+<p id="say" aria-live="polite"></p>
+<div class="wrap"><svg id="fan" role="img" aria-label="Range of historical outcomes by year; figures are in the table below"></svg><div id="tip" hidden></div></div>
+<p class="note" id="basis"></p>
+<details><summary>See the figures as a table</summary><div class="scroll"><table><thead><tr><th>Year</th><th>Paid in</th><th>Worst</th><th>Poor (1 in 10)</th><th>Middle</th><th>Good (1 in 10)</th></tr></thead><tbody id="tb"></tbody></table></div></details>
+</div></div></section>
+
+<section class="blue"><h2>How bad it could get</h2><div class="cols" id="risk"></div></section>
+
+<section><h2>What to do with the money first</h2><div class="bar" id="flow" aria-hidden="true"></div><div class="cols" id="flowk"></div></section>
+
+<section style="padding-top:0"><h2>What to put the invested part in</h2><div class="bar" id="mix" aria-hidden="true"></div><div class="cols" id="mixk"></div>
+<h2 style="margin-top:48px">What fees would cost you</h2><p>The same plan in the middle historical outcome, at three yearly fees. Fees are among the few things you control completely.</p><div class="fees" id="fees"></div></section>
+
+<section style="border-top:1px solid var(--line)"><h2>Check an offer before you send money</h2><div class="chk"><div id="flags"></div>
+<div id="verdict" aria-live="polite"></div></div></section>
+
+<section class="blue"><h2>Getting started in the US</h2><ol>
+<li><b>Take any employer match first.</b> If your job matches retirement contributions, put in enough to get all of it before anything else here.</li>
+<li><b>Pick the account.</b> A 401(k) or IRA usually beats a taxable account for retirement money. For 2027 the employee limits are $25,500 for a 401(k) and $7,500 for an IRA, higher from age 50 (<a href="https://irs.gov/newsroom/401k-limit-increases-to-25500-for-2027-ira-limit-remains-7500">IRS</a>). Early withdrawals can be taxed and penalised.</li>
+<li><b>Check who holds your money.</b> Look the firm up on <a href="https://brokercheck.finra.org">FINRA BrokerCheck</a> or <a href="https://www.investor.gov">Investor.gov</a>, and type its web address yourself.</li>
+<li><b>Know what insurance covers.</b> FDIC covers bank deposits up to $250,000 per depositor, per bank, per ownership type. SIPC covers up to $500,000, including $250,000 cash, if a member broker fails. Neither covers investments falling in value.</li>
+<li><b>Automate it, then leave it alone.</b> Set a monthly transfer, rebalance about once a year, and move toward cash as the date you need the money gets close.</li></ol>
+<p style="margin-top:20px">Elsewhere, use your own country's regulator, deposit insurance and tax-sheltered accounts.</p></section>
+
+<section><h2>How this works, and what it can't tell you</h2>
+<p id="how"></p>
+<p>It uses US history only. The US did better than many countries over this period, and the future may be worse than anything here. Monthly average prices hide some of the sharpest falls. Cash is assumed to earn the past year's inflation and never lose dollars; real savings rates can do worse. Taxes and debt interest are left out.</p>
+<p>The suggested mix is a simple rule of thumb: less in stocks the sooner you need the money, then less again until the worst fall since 1945 fits the drop you chose. It's general education, not personal financial advice. For a large sum, consider a fee-only fiduciary adviser.</p>
+<p class="note">Data: Robert Shiller's monthly series, via <a href="https://github.com/datasets/s-and-p-500">datasets/s-and-p-500</a>. Bond returns are estimated from 10-year Treasury yields.</p></section>
+<script>
+{
+const H={"from":"1926-01","to":"2026-09","s":[56,-638,-235,116,522,466,440,195,-183,174,271,-24,238,197,288,387,171,263,573,607,-116,266,272,77,-83,575,667,344,-456,109,359,738,236,708,70,770,81,205,-30,180,221,920,596,425,-1032,-2619,438,183,664,412,669,-565,-977,-176,-90,34,-1337,-680,-619,355,813,237,-909,-917,-269,385,-249,-1438,-1276,204,-1811,-88,-7,111,-2325,-1135,-1243,614,5131,1034,-1324,-37,-267,456,-1127,33,1124,2931,1758,846,-465,-49,-938,280,232,609,775,-480,202,-983,170,-435,-351,-201,121,321,106,40,-262,-593,793,826,417,560,710,243,299,972,30,583,604,242,42,-501,458,625,231,145,557,312,-138,346,331,23,-561,-407,-332,638,142,-1377,-1409,-826,-101,323,-181,-602,-345,154,292,2046,104,-410,1158,43,-258,-116,-46,27,-1224,410,217,284,-106,1106,140,-140,-196,-15,-23,-14,142,-1334,-809,388,266,476,147,285,-359,72,-572,118,-254,-158,411,571,8,87,-343,-408,-588,261,-249,-477,-346,186,574,437,3,165,796,215,105,650,643,401,379,436,218,247,-454,256,-50,-420,177,367,-24,324,-131,221,514,302,-105,-122,288,-28,260,339,374,32,290,416,219,-169,71,718,451,361,202,430,59,-267,677,52,-34,-255,-162,-1442,-187,-1,340,92,427,-367,-329,-135,393,670,-155,-216,304,-72,-111,-86,-445,192,819,533,459,-195,-249,-67,320,-509,-15,164,-332,150,42,-18,-491,627,417,187,316,196,326,264,253,138,339,392,217,-670,666,413,474,40,21,802,432,-111,193,63,-114,236,496,313,2,-227,360,384,-133,75,21,46,325,337,88,-111,-162,366,450,99,-77,96,-447,100,-311,191,90,-411,352,271,184,303,268,258,445,442,122,446,240,274,272,431,496,217,371,-43,381,-8,615,765,-30,482,-472,707,124,-238,96,721,149,-283,-26,575,-28,-309,-96,-72,180,-186,-400,162,264,416,195,232,-520,-374,-589,-180,32,233,70,242,89,356,273,307,405,294,436,333,216,426,-126,281,194,177,-61,423,-32,-370,18,67,346,-148,-360,-107,158,-62,399,-220,149,-272,-167,354,269,543,437,340,292,126,-108,-3,384,-54,135,477,117,-349,191,34,-294,-718,-1141,272,302,-59,-285,720,463,415,160,-11,498,227,22,-122,303,289,50,-30,240,333,148,207,169,122,-35,396,-122,197,197,94,-149,282,98,34,156,173,-451,10,212,360,250,108,-21,198,-43,-386,332,-501,-56,2,-577,-322,-57,532,72,413,373,263,199,206,-99,199,185,165,10,-288,311,-2,-426,-156,766,256,294,5,-193,351,272,179,129,-398,-24,-191,228,351,-497,-420,-28,63,135,100,-503,-59,-320,201,-275,-1120,-27,52,326,632,249,21,716,411,415,283,367,-111,-160,-46,-152,249,-186,-437,716,442,209,262,126,-78,52,-50,378,-121,42,526,231,99,-332,-134,-163,-257,-199,121,-163,200,424,-685,-680,170,-247,458,-481,-270,46,-1134,-376,-1001,238,374,-609,864,1081,498,149,671,290,43,-700,-85,497,204,-118,955,418,80,110,-38,90,267,-56,244,-310,-36,379,-53,-236,-5,-119,7,90,129,-207,-117,-219,99,-8,-339,-97,27,483,551,68,-6,733,40,-277,-544,192,419,-105,234,243,-189,242,143,502,154,-335,-32,441,332,440,-877,-116,504,687,497,351,284,333,462,-124,1,-307,415,130,-161,86,-201,81,-830,173,305,118,-480,-191,-274,547,57,-527,24,79,1210,888,450,136,393,213,387,420,442,175,71,-241,331,65,-114,-13,158,-511,44,51,-25,-185,-91,921,141,-41,129,-71,470,579,-48,103,274,251,225,-184,-188,150,642,530,75,570,618,274,49,313,-180,228,-245,-9,353,171,667,646,438,-85,17,450,312,646,-303,-1185,-1230,-133,425,333,323,-88,-219,600,-30,-172,193,380,-202,233,351,330,-16,357,412,340,280,469,46,29,-181,274,-221,-252,271,20,385,317,17,-786,-434,-231,299,459,-68,1161,304,226,-18,35,78,268,-30,18,2,93,736,-60,-101,26,207,-133,191,94,38,-118,276,327,14,172,215,-134,72,87,6,176,135,124,1,89,174,-7,-142,-335,106,111,-52,308,82,-44,-37,-102,245,382,256,322,335,318,355,51,372,91,236,339,16,591,-20,20,236,128,-347,308,203,412,505,120,326,436,-62,-340,922,534,574,35,119,165,-115,264,24,640,531,341,-22,12,447,-697,-490,129,1097,410,505,-7,292,425,-10,-61,452,-377,-60,-127,711,281,-12,-248,394,142,-284,316,85,94,-108,-521,-77,-332,45,-214,-908,45,688,-239,-266,-205,-1125,318,505,147,-30,-335,495,-351,-282,-592,-1076,114,-476,-137,663,-103,-22,-641,131,529,531,570,60,-17,316,203,121,307,494,109,-156,97,-256,286,-224,-139,278,10,477,273,-135,168,-25,-241,134,218,181,31,28,-262,396,215,147,-2,149,80,-79,-270,72,229,253,362,200,215,69,160,-247,418,339,35,58,-420,308,299,-480,124,-663,-156,-263,424,256,-425,-608,211,-485,-2019,-861,-35,-110,-671,-569,1232,665,286,127,812,365,240,209,222,136,-290,594,409,-588,-354,-16,86,337,458,249,371,346,315,-111,222,66,-366,310,-1040,-79,302,177,156,478,416,289,-4,-309,-115,292,339,302,-21,-283,218,427,233,272,146,458,-112,326,25,119,212,386,152,97,-13,272,20,153,320,150,-43,178,-265,571,64,-111,283,6,88,98,-43,-8,-242,-451,432,293,-110,-642,-55,636,283,-30,107,330,120,-44,-51,120,395,144,258,175,-15,169,178,99,25,165,274,159,288,486,-289,7,-166,196,211,158,245,168,-385,-207,-556,174,583,195,372,-153,141,383,-313,309,1,443,247,335,12,-1892,432,589,651,348,589,-63,173,395,426,279,249,82,602,76,181,307,219,-8,45,475,27,-205,-290,-89,12,-787,-337,47,645,-728,-309,529,1,138,315,-258,400,74,494,388,-100,-95,-304,460,518,291,420,328,-101,252,355,238,-97,272,315,248,147,-42,110,-577,-542,834,388,453,189,283,240,17,176,121,-41,-338,465,664,60,51,317,-45],"b":[55,55,46,54,54,54,54,53,53,45,53,53,27,27,27,27,27,36,27,27,27,27,27,27,11,3,11,11,11,12,4,12,12,4,13,13,54,46,54,45,54,45,53,53,44,53,44,52,27,19,27,19,27,19,27,27,19,27,19,27,2,3,11,3,4,4,4,4,5,13,5,5,55,55,54,54,54,54,62,53,53,53,53,52,44,35,44,35,43,43,35,43,35,43,34,43,51,51,42,50,50,41,50,50,49,49,40,49,32,31,40,31,31,31,31,31,31,39,31,31,22,13,22,22,22,13,22,22,22,22,13,22,31,31,31,30,30,30,30,30,30,30,30,30,38,30,38,38,29,38,38,29,37,37,28,37,28,37,28,28,28,28,36,28,27,27,36,27,36,36,36,44,35,35,35,35,35,43,34,34,-20,-28,-19,-18,-18,-26,-17,-17,-16,-24,-15,-15,20,20,20,20,20,20,12,20,20,20,20,20,20,20,20,20,20,12,20,20,20,20,20,20,29,29,29,29,29,29,20,29,29,29,28,28,37,28,28,37,37,28,28,36,27,36,27,36,18,9,9,18,18,9,10,18,18,10,10,19,1,10,1,10,2,10,2,2,11,2,11,3,29,29,29,29,29,28,37,28,28,28,28,28,19,19,19,19,19,19,10,19,19,19,19,19,2,2,2,2,2,3,-6,3,3,3,4,4,13,13,13,13,13,22,13,13,13,13,13,13,13,5,14,14,14,14,5,14,14,6,15,15,49,49,-28,-163,-25,179,7,92,205,5,100,117,29,108,90,-51,11,90,-34,2,-24,-23,-6,-66,-13,-4,-38,14,6,-79,-36,24,101,15,-36,75,75,-78,-160,119,85,-68,-158,-14,61,-97,-54,137,128,-31,-30,-70,-133,-74,32,40,-8,237,458,128,59,84,110,-10,-18,-168,-254,-150,-2,80,-67,-97,81,8,-71,-117,11,-12,12,-159,156,37,-88,15,219,228,11,-20,196,236,113,31,-42,0,105,31,80,64,-2,88,-107,-1,-64,81,81,16,-64,17,66,122,105,7,-1,-49,57,33,73,40,81,56,-41,24,0,65,-16,9,49,-31,9,26,26,2,50,-22,27,59,58,18,34,26,42,66,10,26,18,34,42,26,34,42,-5,3,-12,-43,-97,46,-133,8,133,15,16,-122,-111,73,173,-73,289,243,-2,108,-2,-163,-91,-66,-49,28,-92,-155,84,173,23,-88,121,-123,159,211,105,14,-45,-44,-195,42,-60,-29,145,-58,-127,-53,76,-272,100,30,-288,-33,443,177,-162,-289,111,323,12,157,101,404,379,160,145,354,-50,-355,-41,-96,161,373,204,137,-41,33,-46,57,-38,94,64,50,-23,-192,103,197,-7,-20,-76,4,83,-73,20,-104,-128,275,269,97,47,-120,77,-117,-147,13,88,-121,-90,65,159,213,233,12,136,-170,-268,179,199,-70,-158,48,260,125,98,240,29,103,178,-167,90,83,103,185,185,142,354,-180,-65,12,122,-2,184,24,11,101,-64,20,-13,-119,17,58,-8,-66,-5,-49,220,61,-75,-40,-57,15,73,60,35,29,292,46,21,-117,-511,-126,241,-160,-805,-88,837,874,328,-206,-415,-147,-45,-416,13,250,-234,141,-192,-110,445,-311,-219,-71,204,1055,-68,-334,196,411,104,241,-243,294,590,503,939,302,90,132,-71,211,150,95,-195,-220,-176,208,155,6,13,185,-4,-173,-73,-315,26,213,455,211,300,434,132,160,16,-107,342,433,505,-10,70,58,161,366,406,118,391,690,393,-218,1,407,149,-134,74,184,156,78,-60,58,-455,-319,207,35,-132,-344,13,500,-12,279,374,-39,-159,-165,182,-18,-54,253,188,-32,-24,86,22,-46,189,279,453,240,5,12,186,158,84,-182,-104,-10,-60,90,253,75,-113,-20,181,286,274,58,226,-110,112,45,-74,73,315,233,143,136,289,99,-156,-77,102,122,149,354,233,175,-69,-143,126,176,299,256,56,-3,108,159,144,287,66,-246,9,62,-114,-316,-290,-89,114,-80,100,-92,-129,-85,165,83,275,247,156,363,388,-29,-99,263,167,130,211,91,-72,-285,-121,-110,-65,84,219,-80,269,292,-22,-148,168,-139,-86,183,212,248,-7,116,182,159,99,249,23,-14,53,38,158,75,135,454,259,-195,180,-16,-176,-134,81,-227,-220,129,-63,63,-90,108,-132,-219,154,241,248,-274,300,86,211,69,92,61,411,104,88,204,-151,-146,127,73,250,227,164,-25,-298,80,141,-240,96,80,219,259,348,351,-25,-56,49,17,155,105,-90,353,229,-497,-338,179,19,27,59,131,90,237,-380,-252,31,219,212,155,58,-38,2,43,74,-225,164,196,147,-111,-29,83,-170,-26,92,76,-81,-79,-169,-51,42,57,204,164,31,140,69,-118,70,164,-64,-8,-229,118,298,156,29,341,74,327,31,221,-110,-132,-145,106,130,195,-67,262,997,-67,-278,66,-70,-276,-324,162,5,187,36,20,-128,-85,63,-2,-67,388,213,187,291,65,117,-168,-420,-56,-128,170,-13,272,170,25,639,305,-134,142,43,25,16,-160,125,242,179,96,-123,-22,-13,105,-50,-156,-47,34,197,-138,-309,-223,-116,-37,187,-64,-131,58,152,14,31,152,-13,73,126,-75,223,-7,125,314,-74,-37,106,-213,-122,55,152,18,107,-150,36,152,297,-84,88,15,169,142,-42,-51,-104,-322,-287,73,29,-32,178,19,116,-96,116,27,-122,28,-24,-136,-218,41,-2,-70,84,41,24,-69,-101,51,273,126,48,117,56,134,322,408,13,-50,5,-76,-30,106,252,609,208,-4,-52,112,-24,-23,-99,-69,-49,-133,-158,-308,-14,32,105,197,48,-72,-180,31,95,-250,-138,-161,-514,-105,-178,230,24,-488,-342,105,254,104,-151,104,196,-62,-118,-91,-184,-132,-290,275,423,1,-86,34,-225,84,171,83,343,154,-274,-172,12,-152,180,171,35,-76,68,28,139,147,82,9,-7,-22,98,-62,-21,-91,44,-65,-25,-200],"i":[0,-56,56,-56,-56,-113,-57,57,57,57,0,-113,-57,-57,0,58,115,-170,-58,58,58,-57,0,0,-116,0,0,58,-58,0,0,117,-58,0,-58,0,0,-58,-59,59,59,117,0,0,0,0,-58,-58,-58,-59,59,-59,-59,-119,-60,61,-60,-61,-183,-124,-126,-64,-64,-129,-131,0,0,-66,-67,-134,-68,-205,-140,-71,-71,-144,-73,0,-74,-74,-75,-75,-76,-153,-155,-79,0,0,79,315,76,0,0,0,0,0,76,0,0,0,75,0,0,149,-74,0,-74,149,74,0,73,0,-72,0,0,0,0,73,0,0,0,-72,0,0,73,72,72,0,0,0,0,71,0,71,70,70,0,69,0,69,0,-68,-69,-139,-70,0,71,-70,0,0,0,0,-71,0,0,0,-71,0,-72,0,0,0,0,217,-71,0,0,-71,72,0,0,0,71,-71,0,0,0,0,71,0,0,71,70,70,208,0,136,134,132,65,65,129,64,127,63,124,0,61,61,0,121,60,60,0,0,178,116,57,0,-57,-57,58,0,0,0,0,0,0,57,0,57,57,0,0,0,0,56,0,0,0,0,56,112,0,0,0,0,0,55,0,-55,110,55,54,108,588,202,99,196,240,94,0,0,186,0,0,46,91,135,222,0,43,130,128,-84,-43,171,42,84,124,41,0,-41,-82,-41,-41,-83,0,42,-42,42,-84,42,42,-84,42,-84,-42,0,43,0,42,42,126,83,41,82,41,121,160,118,39,0,39,0,0,0,77,38,76,38,0,-75,0,38,0,38,75,0,0,0,0,0,-37,-38,38,0,38,37,0,37,0,37,-37,0,0,0,0,-37,37,0,0,0,-37,0,0,-37,0,0,0,0,0,0,37,0,37,0,0,-37,0,0,0,37,37,74,74,-36,37,36,0,36,0,36,36,36,36,36,71,0,0,0,35,0,70,0,70,35,0,0,35,-34,0,0,35,-34,35,-34,0,35,0,34,34,0,34,34,0,0,-34,34,0,34,0,34,0,0,0,68,0,0,0,0,0,0,0,0,67,-33,33,0,0,0,0,33,0,33,0,0,33,0,33,0,0,0,0,0,33,0,0,33,33,0,0,33,0,32,0,0,0,0,0,32,32,-32,32,0,32,0,0,0,32,32,0,64,0,0,0,32,0,32,0,63,31,62,0,31,31,62,0,61,0,0,0,0,30,30,30,30,30,30,30,30,30,30,59,29,29,29,29,58,58,29,29,57,28,28,28,56,84,55,28,55,55,54,27,54,54,53,27,53,53,79,26,52,52,0,51,51,51,51,0,25,25,25,50,74,25,25,0,25,0,49,0,49,24,24,24,24,48,24,24,48,24,24,24,70,93,69,69,68,23,181,22,88,66,65,87,129,127,42,125,82,82,121,120,99,78,78,39,77,38,38,57,75,112,18,55,55,73,36,18,36,18,36,71,53,53,53,35,52,17,34,52,103,68,84,50,66,49,33,33,33,49,32,64,64,79,79,94,109,77,46,76,90,45,45,89,117,101,115,127,112,111,96,108,80,93,105,143,141,152,112,99,110,0,73,84,95,83,94,81,103,68,68,79,89,110,76,98,21,32,32,32,32,-11,42,95,125,52,21,20,31,-20,-41,20,10,0,72,61,30,40,30,50,30,20,10,59,49,20,49,29,29,39,38,48,29,0,0,19,47,38,47,37,28,19,19,28,37,28,28,27,-27,-46,-18,28,55,0,18,46,9,9,9,63,36,45,54,35,35,26,53,52,26,9,0,26,26,43,52,34,43,42,42,67,33,8,17,50,41,58,65,57,24,24,16,32,48,24,16,103,47,55,16,23,54,38,92,84,60,22,0,60,15,15,15,30,29,15,29,44,15,29,7,15,36,51,14,14,36,21,28,28,35,14,-7,49,35,35,28,14,14,0,28,21,41,7,0,27,34,34,14,7,34,27,40,27,7,13,0,40,40,33,33,20,20,0,26,20,33,-7,-7,59,32,52,39,19,6,19,19,32,32,19,0,32,31,25,12,-6,12,12,19,25,25,-6,-12,19,19,19,18,18,12,12,12,12,24,0,-6,24,12,30,73,0,0,30,24,48,18,6,0,30,59,82,6,12,52,23,0,52,17,6,-6,63,40,23,40,45,17,-28,0,45,-34,-17,-39,23,40,56,56,0,6,11,33,17,17,0,-22,44,77,60,-22,-16,11,11,38,33,-11,-27,-11,49,54,64,32,59,32,-16,5,21,53,5,-37,21,58,78,67,-10,5,46,51,122,20,-80,-40,76,20,55,85,50,20,30,20,-49,-54,-15,15,31,53,91,65,61,19,-2,-18,27,22,59,-7,50,29,87,60,84,101,53,-40,-14,-101,-191,-104,43,50,25,25,29,86,-16,22,6,10,7,-18,34,2,41,17,8,-10,2,14,6,12,4,17,47,49,98,64,47,-11,9,27,15,-21,-8,-25,44,44,76,31,-12,-14,-17,56,45,-4,-48,-27,30,82,26,-10,18,24,4,12,12,-26,-21,-1,37,37,64,33,35,18,-4,-17,8,-25,-54,-57,-47,43,60,20,51,35,0,-14,-16,-4,-21,-34,16,8,43,47,41,33,-16,9,24,12,-16,3,58,31,8,30,9,9,-7,30,53,-6,0,-6,55,45,22,40,42,16,1,6,12,17,-33,-32,19,43,56,53,21,2,17,0,8,23,-5,-9,39,28,-22,-67,0,55,50,32,14,4,-6,9,43,55,71,82,80,93,48,21,27,83,49,31,84,91,133,56,110,137,-1,-4,22,40,-10,-31,80,56,33,50,25,32,19,44,25,-4,-20,-10,54,62,64,39,17,4,11,8,16,11,-5,4,65,44,23,31,21,34,15,29,25,13,-34,-2,37,47,105,85,63,-35,-1,32,59]};
+const $=i=>document.getElementById(i),N=H.s.length,S=H.s.map(x=>x/1e4),B=H.b.map(x=>x/1e4),I=H.i.map(x=>x/1e4);
+// Cash earns the past year's inflation, never less than zero, so it can't lose dollars.
+const C=I.map((_,t)=>{const w=I.slice(Math.max(0,t-11),t+1);return Math.max(0,w.reduce((a,x)=>a*(1+x),1)-1)/w.length});
+const usd=x=>(x<0?'-':'')+'$'+Math.round(Math.abs(x)).toLocaleString('en-US'),pc=x=>Math.round(x*100)+'%';
+const round=x=>x>=1e5?Math.round(x/1e3)*1e3:x>=1e3?Math.round(x/100)*100:Math.round(x),about=x=>usd(round(x));
+const [y0,m0]=H.from.split('-').map(Number),post=(1945-y0)*12-(m0-1);
+const DEF={lump:10000,monthly:300,spend:2000,saved:3000,debt:1500,cover:3,years:15,tol:35,fee:.1,own:null,flags:[],rate:'',per:'month'};
+const nums=['lump','monthly','spend','saved','debt','fee'],KEY='safer-investing-1';
+let st={...DEF},last=null;
+
+// Biggest fall from a high point, in account dollars, for a monthly rebalanced mix.
+function drop(m,fee,from=0){let v=1,hi=1,d=0;for(let t=from;t<N;t++){v*=1+m.s*S[t]+m.b*B[t]+m.c*C[t]-(m.s+m.b)*fee/12;if(v>hi)hi=v;else d=Math.max(d,1-v/hi)}return d}
+const split=(s,f)=>({s,b:(1-s)*(1-f),c:(1-s)*f});
+const cashPart=y=>y<5?1:y<10?1/3:0;
+function suggest(y,tol,fee){
+  const top=y<3?0:y<5?2:y<10?4:y<15?6:8;
+  for(let s=top;s>=0;s--)for(let f=cashPart(y);;f=Math.min(1,f+.25)){const m=split(s/10,f);if(drop(m,fee,post)<=tol/100)return m;if(f===1)break}
+  return split(0,1)}
+// Replays the plan from every possible starting month. Values are in today's money.
+function replay(p,m,fee,y){
+  const T=y*12,ret=new Float64Array(N),at=Array.from({length:y+1},()=>[]);
+  for(let t=0;t<N;t++)ret[t]=(1+m.s*S[t]+m.b*B[t]+m.c*C[t]-(m.s+m.b)*fee/12)/(1+I[t]);
+  const add=t=>t<p.wait?0:t===p.wait&&p.wait>0?p.firstMonth:p.monthly;
+  let paid=[p.invest],sum=p.invest;for(let t=1;t<=T;t++){sum+=add(t);if(t%12===0)paid.push(sum)}
+  for(let a=0;a+T<=N;a++){let v=p.invest;at[0].push(v);for(let t=1;t<=T;t++){v=v*ret[a+t-1]+add(t);if(t%12===0)at[t/12].push(v)}}
+  const n=at[0].length,lose=at[y].filter(v=>v<sum-.005).length/n;
+  const q=(a,x)=>a[Math.round((a.length-1)*x)];
+  return{n,lose,rows:at.map((a,i)=>{a.sort((x,z)=>x-z);return{y:i,paid:paid[i],min:a[0],lo:q(a,.1),mid:q(a,.5),hi:q(a,.9)}})}}
+// One month's costs in reserve, then costly debt, then the rest of the emergency fund, then investing.
+function allocate(s){
+  let left=s.lump,ef=0,debt=0;const goal=s.spend*s.cover,take=w=>{const x=Math.min(left,Math.max(0,w));left-=x;return x};
+  ef+=take(Math.min(s.spend,goal)-s.saved);debt=take(s.debt);ef+=take(goal-s.saved-ef);
+  const gap=Math.max(0,goal-s.saved-ef)+s.debt-debt;
+  let wait=0,firstMonth=0;if(gap>0){wait=s.monthly>0?Math.ceil(gap/s.monthly):Infinity;firstMonth=s.monthly>0?wait*s.monthly-gap:0}
+  return{ef,debt,invest:left,gap,wait,firstMonth,monthly:s.monthly}}
+
+function chart(){
+  if(!last)return;const {r}=last,el=$('fan'),W=el.clientWidth,Hh=el.clientHeight,L=52,R=104,Tp=14,Bt=30,Y=r.length-1;
+  const top=Math.max(...r.map(d=>Math.max(d.hi,d.paid)),1)*1.04,x=y=>L+(W-L-R)*y/Y,v=n=>Hh-Bt-(Hh-Bt-Tp)*n/top;
+  const pw=10**Math.floor(Math.log10(top/3)),step=[1,2,5,10].map(k=>k*pw).find(k=>top/k<=5),K=n=>n>=1e6?'$'+ +(n/1e6).toFixed(2)+'m':n>=1e3?'$'+ +(n/1e3).toFixed(1)+'k':'$'+ +n.toFixed(2);
+  let g='';for(let n=0;n<=top;n+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${v(n)}" y2="${v(n)}" stroke="var(--line)"/><text x="${L-8}" y="${v(n)+4}" text-anchor="end">${K(n)}</text>`;
+  const ys=[1,2,3,5,10,20].find(k=>(W-L-R)*k/Y>=56)||20;for(let y=0;y<=Y;y+=ys)g+=`<text x="${x(y)}" y="${Hh-8}" text-anchor="middle">${y?'Year '+y:'Now'}</text>`;
+  const path=k=>r.map(d=>`${x(d.y)},${v(d[k])}`).join(' ');
+  g+=`<polygon points="${path('hi')} ${r.slice().reverse().map(d=>`${x(d.y)},${v(d.lo)}`).join(' ')}" fill="var(--band)"/>`;
+  g+=`<polyline points="${path('paid')}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/><polyline points="${path('min')}" fill="none" stroke="var(--red)" stroke-width="2"/><polyline points="${path('mid')}" fill="none" stroke="var(--blue)" stroke-width="2.5"/>`;
+  const e=r[Y],flat=e.hi-e.min<top*.01;
+  let lab=(flat?[['paid','Paid in = value']]:[['hi','Good, 1 in 10'],['mid','Middle'],['lo','Poor, 1 in 10'],['paid','Paid in'],['min','Worst']]).map(([k,t])=>({t,y:v(e[k])+4})).sort((a,b)=>a.y-b.y);
+  lab.forEach((l,i)=>{if(i)l.y=Math.max(l.y,lab[i-1].y+16)});for(let i=lab.length-1,lim=Hh-Bt+4;i>=0;i--){lab[i].y=Math.min(lab[i].y,lim);lim=lab[i].y-16}
+  g+=lab.map(l=>`<text class="k" x="${W-R+8}" y="${l.y}">${l.t}</text>`).join('')+`<line id="cur" y1="${Tp}" y2="${Hh-Bt}" stroke="var(--ink)" visibility="hidden"/>`;
+  el.innerHTML=g;last.x=x;last.L=L;last.span=W-L-R}
+function hover(ev){if(!last?.x)return;const b=$('fan').getBoundingClientRect(),Y=last.r.length-1,y=Math.max(0,Math.min(Y,Math.round((ev.clientX-b.left-last.L)/last.span*Y))),d=last.r[y],t=$('tip'),X=last.x(y);
+  t.innerHTML=`<b>${y?'Year '+y:'Now'}</b><br>Good ${about(d.hi)}<br>Middle ${about(d.mid)}<br>Poor ${about(d.lo)}<br>Worst ${about(d.min)}<br>Paid in ${about(d.paid)}`;t.hidden=false;t.style.left=(X>b.width/2?X-t.offsetWidth-10:X+10)+'px';const c=$('cur');c.setAttribute('x1',X);c.setAttribute('x2',X);c.setAttribute('visibility','visible')}
+
+const FL=[['It promises or guarantees returns, or says there is little or no risk'],['Someone contacted you first: a text, social media, a dating app or a group chat'],['You are being rushed, or told to keep it secret'],['They want crypto, gift cards, or a wire to a person'],['You must pay a fee or tax before you can withdraw'],['You can\'t find the firm or person on an official register'],['They asked for remote access to your device, or your password']];
+function flags(){$('flags').innerHTML='<p>Tick anything that is true of the offer.</p>'+FL.map(([t],i)=>`<label class="tick"><input type="checkbox" id="flag${i}" ${st.flags.includes(i)?'checked':''}><span>${t}</span></label>`).join('')+`<div class="two" style="max-width:380px;margin-top:8px"><label>Return they quote, %<input type="number" id="rate" min="0" step="any" inputmode="decimal"></label><label>Per<select id="per"><option value="day">day</option><option value="week">week</option><option value="month">month</option><option value="year">year</option></select></label></div>`;$('rate').value=st.rate;$('per').value=st.per}
+const stockAvg=S.reduce((a,x)=>a*(1+x),1)**(12/N)-1;
+function verdict(){
+  const n=st.flags.length,r=+st.rate,yr=r>0?(1+r/100)**({day:365,week:52,month:12,year:1}[st.per])-1:0,hot=yr>stockAvg*1.5;
+  const shown=yr>100?'more than 10,000%':pc(yr);
+  $('verdict').className=n||hot?'bad':'';
+  $('verdict').innerHTML=`<h3>${n?`Don't send money: ${n} warning sign${n>1?'s':''}`:hot?'That return is a warning sign':'Nothing ticked, but that is not proof it is safe'}</h3>`+
+  (yr?`<p>That works out at ${shown} a year. US stocks averaged about ${pc(stockAvg)} a year since ${y0}, with crashes along the way.</p>`:'')+
+  (n?'<p>Even one of these is enough to walk away. If you already paid, stop, call your bank now, and report it. In the US, use <a href="https://www.sec.gov/tcr">sec.gov/tcr</a> and <a href="https://reportfraud.ftc.gov">reportfraud.ftc.gov</a>. Anyone offering to recover the money for a fee is likely a second scam.</p>':'<p>Look the firm up on an official register, and contact it using the details listed there, not the ones you were sent.</p>')}
+
+function draw(){
+  const s=st,y=s.years,fee=s.fee/100,p=allocate(s),sug=suggest(y,s.tol,fee),m=s.own==null?sug:split(s.own/100,cashPart(y));
+  $('yrs').textContent=y+(y>1?' years':' year');$('stk').textContent=pc(m.s)+(s.own==null?' (suggested)':` (suggested ${pc(sug.s)})`);$('own').value=m.s*100;
+  const R=replay(p,m,fee,y),e=R.rows[y];last={r:R.rows};
+  $('say').textContent=e.paid<=0?(p.gap>0?'Not ready to invest yet: finish the emergency fund and costly debt first.':'Enter an amount to see your plan.'):
+    (p.wait>0?`Finish the emergency fund and costly debt first${isFinite(p.wait)?`, about ${p.wait} month${p.wait>1?'s':''}`:''}. `:'')+
+    (m.c>.999?`${y<3&&s.own==null?'You need this money soon, so keep it':'This plan keeps everything'} in insured savings or Treasury bills.`:
+    `After ${y} years, ${about(e.paid)} paid in became about ${about(e.mid)} in the middle case and ${about(e.min)} in the worst.`);
+  $('basis').textContent=`In today's money. Each starting month from ${H.from.slice(0,4)} that leaves ${y} full year${y>1?'s':''} of history: ${R.n.toLocaleString('en-US')} overlapping runs, but only about ${Math.max(1,Math.floor(N/12/y))} fully separate one${N/12/y>=2?'s':''}. Monthly amounts rise with inflation.`;
+  $('tb').innerHTML=R.rows.map(d=>`<tr><td>${d.y}</td>${['paid','min','lo','mid','hi'].map(k=>`<td>${about(d[k])}</td>`).join('')}</tr>`).join('');
+  chart();
+  const d1=drop(m,fee,post),d0=drop(m,fee),card=(a,b)=>`<div><span class="big">${a}</span><p>${b}</p></div>`;
+  const chance=R.lose===0?'None':R.lose<.01?'Under 1%':pc(R.lose);
+  $('risk').innerHTML=e.paid<=0?card('Nothing at risk','No money is being invested yet, so there is nothing to lose in the market.'):m.c>.999?card('Little','Insured savings and Treasury bills don\'t swing like stocks do. The risk is slower: if interest falls behind inflation, your money buys less each year.'):
+   card(chance,`of the past ${y}-year runs ended with less buying power than was paid in.${R.lose===0?' That is history, not a guarantee.':''}`)+
+   card('-'+pc(d1),`was this mix's worst fall since 1945. On a $10,000 balance, that is ${about(1e4*(1-d1))} left at the bottom.${d1>s.tol/100+.005?` <b>That is more than the ${s.tol}% you said you could watch.</b>`:''}`)+
+   card('-'+pc(d0),`was its worst fall since ${y0}, a period that includes the Great Depression. It is rare, but it has happened.`);
+  const bars=(id,a)=>{$(id).innerHTML=a.filter(o=>o[1]>.0005).map(o=>`<i style="flex:${o[1]};background:${o[2]}"></i>`).join('');$(id+'k').innerHTML=a.map(o=>`<div><h3 class="key" style="--c:${o[2]}">${o[0]}</h3>${o[3]}</div>`).join('')};
+  const col=['var(--blue)','var(--mid)','var(--pale)'],goal=s.spend*s.cover;
+  bars('flow',[['Emergency fund',p.ef,col[2],`<span class="big">${usd(p.ef)}</span><p>${s.saved+p.ef>=goal-.5?`Brings you to your ${s.cover}-month target of ${usd(goal)}.`:`Still ${usd(goal-s.saved-p.ef)} short of your ${s.cover}-month target.`} Keep it in insured savings so you're less likely to have to sell investments in a crash.</p>`],
+   ['Costly debt',p.debt,'var(--red)',`<span class="big">${usd(p.debt)}</span><p>${s.debt?`${p.debt<s.debt?`Leaves ${usd(s.debt-p.debt)} to clear. `:'Clears it. '}Paying off high-interest debt is a certain gain that investing can't match.`:'No high-interest debt to clear.'}</p>`],
+   ['Invest',p.invest,col[0],`<span class="big">${usd(p.invest)}</span><p>${p.wait>0?(isFinite(p.wait)?`Your ${usd(s.monthly)} a month finishes the first two in about ${p.wait} month${p.wait>1?'s':''}, then starts being invested.`:'Nothing is left for investing until the first two are done.'):`Plus ${usd(s.monthly)} a month from now on.`}</p>`]]);
+  bars('mix',[['Stocks',m.s,col[0],`<span class="big">${pc(m.s)}</span><p>One broad index fund, total US or total world. It owns thousands of companies, so no single failure sinks you. Avoid single stocks, borrowing to invest, and options.</p>`],
+   ['Bonds',m.b,col[1],`<span class="big">${pc(m.b)}</span><p>A high-quality government or total bond index fund. It is steadier than stocks, but it can still fall when interest rates rise.</p>`],
+   ['Cash',m.c,col[2],`<span class="big">${pc(m.c)}</span><p>Insured high-yield savings, Treasury bills or a government money market fund. Use this for money you need within about three years.</p>`]]);
+  const f=[.001,.01,.02].map(x=>[x,replay(p,m,x,y).rows[y].mid]),mx=Math.max(...f.map(a=>a[1]),1);
+  $('fees').innerHTML=m.c>.999?'<p>This plan is all cash, so it has no fund fees.</p>':f.map(([x,v])=>`<div><span style="display:block">${+(x*100).toFixed(1)}% a year<i style="width:${v/mx*100}%"></i></span><span><b>${about(v)}</b>${f[0][1]-v>1?`<br><small>${about(f[0][1]-v)} less</small>`:''}</span></div>`).join('');
+  verdict()}
+function fill(){nums.forEach(k=>$(k).value=st[k]);$('cover').value=st.cover;$('years').value=st.years;$('t'+st.tol).checked=true;flags()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}window.claude?.hot?.snapshot?.(()=>st)}
+addEventListener('input',ev=>{const t=ev.target,i=t.id,n=Math.max(0,+t.value||0);
+  if(nums.includes(i))st[i]=Math.min(n,i==='fee'?5:1e9);else if(i==='years'||i==='cover')st[i]=n;else if(t.name==='tol')st.tol=n;else if(i==='own')st.own=n;else if(i==='rate')st.rate=t.value===''?'':n;else if(i==='per')st.per=t.value;
+  else if(i.startsWith('flag')){const k=+i.slice(4);st.flags=st.flags.filter(x=>x!==k);if(t.checked)st.flags.push(k)}
+  save();draw()});
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('auto').onclick=()=>{st.own=null;save();draw()};
+$('reset').onclick=()=>{st={...DEF,flags:[]};fill();save();draw()};
+$('fan').addEventListener('pointermove',hover);$('fan').addEventListener('pointerdown',hover);
+$('fan').addEventListener('pointerleave',()=>{$('tip').hidden=true;$('cur')?.setAttribute('visibility','hidden')});
+$('how').textContent=`The planner takes real US stock, 10-year Treasury bond and inflation figures from ${H.from} to ${H.to} and replays your plan from every month it could have started. The chart shows what actually would have happened, not a forecast.`;
+function start(d){try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}if(d&&d.years)Object.assign(st,d);fill();draw();const ro=new ResizeObserver(chart);ro.observe($('fan'))}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start();
+}
+</script></body></html>

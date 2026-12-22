@@ -76,3 +76,12 @@ demand from the Actions tab) and commits it if anything changed.
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+## Safer investing planner
+
+`safe_investing/index.html` is a single-page planner: open it in a browser. It splits money
+between an emergency fund, costly debt and investing, suggests a stock/bond/cash mix, and replays
+the plan through US market history since 1926. It also compares fees and checks offers for scam
+signs. It never connects to an account. It is general education, not financial advice.
+
+Refresh the embedded market data with `python -m safe_investing.build_data`.
